@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>个人信贷风控评分卡系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">🏦</div>
+    <h2>风控评分卡系统</h2>
+    <p class="subtitle">CREDIT RISK SCORECARD</p>
+  </div>
+  <nav class="nav-menu" id="navMenu">
+    <a class="nav-item active" onclick="switchPage(0)"><span class="nav-icon">📊</span><span class="nav-text">数据加载与探索</span><span class="nav-status" id="s0">⏳</span></a>
+    <a class="nav-item" onclick="switchPage(1)"><span class="nav-icon">🔧</span><span class="nav-text">数据预处理</span><span class="nav-status" id="s1">⏳</span></a>
+    <a class="nav-item" onclick="switchPage(2)"><span class="nav-icon">⚙️</span><span class="nav-text">特征工程</span><span class="nav-status" id="s2">⏳</span></a>
+    <a class="nav-item" onclick="switchPage(3)"><span class="nav-icon">🤖</span><span class="nav-text">模型训练</span><span class="nav-status" id="s3">⏳</span></a>
+    <a class="nav-item" onclick="switchPage(4)"><span class="nav-icon">📈</span><span class="nav-text">模型评估</span><span class="nav-status" id="s4">⏳</span></a>
+    <a class="nav-item" onclick="switchPage(5)"><span class="nav-icon">💯</span><span class="nav-text">评分卡生成</span><span class="nav-status" id="s5">⏳</span></a>
+    <a class="nav-item" onclick="switchPage(6)"><span class="nav-icon">🎯</span><span class="nav-text">风险决策</span><span class="nav-status" id="s6">⏳</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn btn-primary btn-block" onclick="autoRun()">🚀 一键执行全流程</button>
+    <div class="db-status"><span class="dot dot-green"></span> MySQL 已连接</div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <header class="top-bar">
+    <h1 id="pageTitle">📊 数据加载与探索分析</h1>
+    <div><span class="run-id" id="runId">运行ID: --</span></div>
+  </header>
+  <div class="loading-overlay" id="loading" style="display:none">
+    <div class="loading-spinner"></div>
+    <p id="loadingText" style="font-size:15px;font-weight:600;color:var(--accent);margin-top:18px">处理中...</p>
+    <p id="loadingSub" style="font-size:12px;color:var(--text-sec);margin-top:6px"></p>
+    <div style="width:220px;height:4px;background:var(--border);border-radius:4px;margin-top:14px;overflow:hidden">
+      <div id="loadingBar" style="width:0%;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent2));border-radius:4px;transition:width .4s ease"></div>
+    </div>
+    <p id="loadingTimer" style="font-size:11px;color:var(--text-sec);margin-top:8px">已用时 0 秒</p>
+  </div>
+  <div class="page-wrap">
+
+  <!-- ═══ P0 数据加载 ═══ -->
+  <section class="page active" id="page-0">
+    <div class="alert alert-info" style="margin-bottom:20px">
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+        <div style="flex:1;min-width:220px"><b>📋 建模流程</b>：数据加载 → 预处理 → 特征工程 → 模型训练 → 模型评估 → 评分卡 → 风险决策</div>
+        <div style="font-size:12px;color:var(--text-sec)">可逐步执行，也可点击左侧「一键执行全流程」自动完成</div>
+      </div>
+    </div>
+    <div class="card"><div class="card-header"><h3>📂 数据来源配置</h3></div>
+      <div class="card-body">
+        <p style="color:var(--text-sec);font-size:13px;margin-bottom:16px">生成仿真个人信贷行为数据，涵盖 <b>4 大特征维度、28 个原始特征</b>，模拟真实风控业务场景。</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+          <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+            <div style="font-size:20px;margin-bottom:4px">👤</div>
+            <div style="font-weight:700;font-size:13px;color:var(--accent)">人口统计</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:4px">年龄、性别、学历、婚姻等 5 个特征</div></div>
+          <div style="background:var(--accent2-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+            <div style="font-size:20px;margin-bottom:4px">💰</div>
+            <div style="font-weight:700;font-size:13px;color:var(--accent)">财务状况</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:4px">收入、贷款、负债比、资产等 6 个特征</div></div>
+          <div style="background:var(--warning-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+            <div style="font-size:20px;margin-bottom:4px">📋</div>
+            <div style="font-weight:700;font-size:13px;color:var(--accent)">信用历史</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:4px">逾期、利用率、查询次数等 9 个特征</div></div>
+          <div style="background:var(--danger-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+            <div style="font-size:20px;margin-bottom:4px">📊</div>
+            <div style="font-weight:700;font-size:13px;color:var(--accent)">行为序列</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:4px">交易笔数、金额、夜间占比等 8 个特征</div></div>
+        </div>
+        <div class="form-row">
+        <div class="form-group" style="flex:1"><label>样本数量</label>
+          <input type="range" id="nSamples" min="1000" max="50000" step="1000" value="10000" oninput="document.getElementById('nSamplesV').textContent=this.value">
+          <span class="range-val" id="nSamplesV">10000</span></div>
+        <div class="form-group" style="flex:0 0 auto;align-self:flex-end">
+          <button class="btn btn-primary" onclick="generateData()">🔄 生成仿真数据</button></div>
+      </div></div>
+    </div>
+    <div class="metrics-row" id="dataMetrics" style="display:none">
+      <div class="metric-card"><div class="metric-value" id="m_total">-</div><div class="metric-label">样本总数</div></div>
+      <div class="metric-card"><div class="metric-value" id="m_feat">-</div><div class="metric-label">特征数量</div></div>
+      <div class="metric-card"><div class="metric-value" id="m_rate">-</div><div class="metric-label">违约率</div></div>
+      <div class="metric-card"><div class="metric-value" id="m_miss">-</div><div class="metric-label">缺失值</div></div>
+    </div>
+    <div class="card" id="dataCard" style="display:none">
+      <div class="tab-bar">
+        <button class="tab active" onclick="stab(this,'dt','dt-prev')">数据预览</button>
+        <button class="tab" onclick="stab(this,'dt','dt-desc')">统计描述</button>
+        <button class="tab" onclick="stab(this,'dt','dt-dist')">分布分析</button>
+        <button class="tab" onclick="stab(this,'dt','dt-tgt')">目标变量</button>
+        <button class="tab" onclick="stab(this,'dt','dt-miss')">缺失值</button>
+      </div>
+      <div class="tab-content dt active" id="dt-prev"><div class="table-wrap"><table id="tblPreview"></table></div></div>
+      <div class="tab-content dt" id="dt-desc"><div class="table-wrap"><table id="tblDesc"></table></div></div>
+      <div class="tab-content dt" id="dt-dist">
+        <div class="form-row" style="margin-bottom:12px"><select id="distGrp" onchange="loadDist()">
+          <option value="人口统计">人口统计</option><option value="财务">财务</option>
+          <option value="信用历史">信用历史</option><option value="行为序列">行为序列</option>
+        </select></div>
+        <div class="chart-grid" id="distCharts"></div>
+      </div>
+      <div class="tab-content dt" id="dt-tgt"><div id="chartTarget" style="height:380px"></div></div>
+      <div class="tab-content dt" id="dt-miss"><div id="chartMissing" style="height:380px"></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ P1 预处理 ═══ -->
+  <section class="page" id="page-1">
+    <div class="card"><div class="card-header"><h3>🔧 预处理参数配置</h3></div>
+      <div class="card-body">
+        <div class="alert alert-info" style="margin-bottom:18px">
+          <div><b>📊 数据预处理说明</b></div>
+          <div style="margin-top:6px;line-height:1.8;font-size:12.5px">
+            • <b>缺失值处理</b>：检查所有特征中缺失值/空值，使用所选策略进行填充。中位数填充适合连续性特征，均值填充适合数值特征，众数填充适合分类特征。
+            • <b>异常值处理</b>：识别并处理异常值。IQR截断法使用四分位数间距（Q1-1.5×IQR至Q3+1.5×IQR）将异常值限制在正常范围内；Z-Score截断法将超过3个标准差的值视为异常值并进行截断。
+            • <b>处理结果</b>：展示处理前后缺失值的变化，以及修复的数据点数量。
+          </div>
+        </div>
+        <div class="form-row">
+        <div class="form-group"><label>缺失值策略</label>
+          <select id="missStrategy"><option value="median">中位数填充</option><option value="mean">均值填充</option><option value="mode">众数填充</option></select></div>
+        <div class="form-group"><label>异常值方法</label>
+          <select id="outlierMethod"><option value="clip">IQR截断法</option><option value="zscore">Z-Score截断法</option></select></div>
+        <div class="form-group" style="flex:0 0 auto;align-self:flex-end">
+          <button class="btn btn-primary" onclick="runPreprocess()">▶️ 执行预处理</button></div>
+      </div></div>
+    </div>
+    <div class="metrics-row" id="prepMetrics" style="display:none">
+      <div class="metric-card"><div class="metric-value" id="pm_b">-</div><div class="metric-label">处理前缺失值</div></div>
+      <div class="metric-card"><div class="metric-value" id="pm_a">-</div><div class="metric-label">处理后缺失值</div></div>
+      <div class="metric-card accent"><div class="metric-value" id="pm_f">-</div><div class="metric-label">已修复</div></div>
+    </div>
+    <div class="card" id="prepTip">
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:18px;border:1px solid var(--border)">
+          <h4 style="color:var(--accent);font-size:14px;margin-bottom:10px">🧹 缺失值策略对比</h4>
+          <div style="font-size:12.5px;color:var(--text-sec);line-height:1.8">
+            <b>中位数填充</b> — 对偏态分布鲁棒，不受极值影响，是金融数据首选方案<br>
+            <b>均值填充</b> — 保留总体均值，但易受离群值影响，适合近似正态分布数据<br>
+            <b>众数填充</b> — 适合类别型变量（如性别、学历），用出现频率最高的值填充
+          </div>
+        </div>
+        <div style="background:var(--accent2-bg);border-radius:var(--radius-sm);padding:18px;border:1px solid var(--border)">
+          <h4 style="color:var(--accent);font-size:14px;margin-bottom:10px">📏 异常值方法对比</h4>
+          <div style="font-size:12.5px;color:var(--text-sec);line-height:1.8">
+            <b>IQR截断法</b> — 基于四分位距，将超出 [Q1-1.5×IQR, Q3+1.5×IQR] 的值截断至边界<br>
+            <b>Z-Score截断法</b> — 基于标准差，将偏离均值超过 ±3σ 的值截断至边界值<br>
+            <span style="color:var(--accent)">💡 金融场景推荐 IQR 法，对非正态分布更稳健</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ P2 特征工程 ═══ -->
+  <section class="page" id="page-2">
+    <div class="card"><div class="card-header"><h3>⚙️ 特征工程流水线</h3></div>
+      <div class="card-body">
+        <p style="color:var(--text-sec);font-size:13px;margin-bottom:18px">按顺序执行三步操作，从原始特征中挖掘更多信息，筛选出对违约预测最有效的变量，并完成 WOE 编码。</p>
+        <div class="step-bar">
+          <div class="step-item" id="fe1"><span class="step-num">1</span><span>衍生特征构造</span>
+            <button class="btn btn-sm btn-primary" onclick="deriveFeatures()">执行</button></div>
+          <div class="step-arrow">→</div>
+          <div class="step-item" id="fe2"><span class="step-num">2</span><span>IV值计算</span>
+            <button class="btn btn-sm btn-primary" onclick="computeIV()">执行</button></div>
+          <div class="step-arrow">→</div>
+          <div class="step-item" id="fe3"><span class="step-num">3</span><span>WOE编码</span>
+            <button class="btn btn-sm btn-primary" onclick="woeEncode()">执行</button></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:20px">
+          <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+            <div style="font-weight:700;font-size:12.5px;color:var(--accent);margin-bottom:6px">① 衍生特征构造</div>
+            <div style="font-size:11.5px;color:var(--text-sec);line-height:1.7">基于业务逻辑组合原始特征，如<b>查询强度、加权逾期指数、收入贷款比</b>等，提升模型表达力。</div>
+          </div>
+          <div style="background:var(--accent2-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+            <div style="font-weight:700;font-size:12.5px;color:var(--accent);margin-bottom:6px">② IV 值筛选</div>
+            <div style="font-size:11.5px;color:var(--text-sec);line-height:1.7">计算每个特征的信息值 (IV)，<b>IV≥0.02</b> 为有效特征。IV 越高，对好坏客户的区分能力越强。</div>
+          </div>
+          <div style="background:var(--warning-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+            <div style="font-weight:700;font-size:12.5px;color:var(--accent);margin-bottom:6px">③ WOE 编码</div>
+            <div style="font-size:11.5px;color:var(--text-sec);line-height:1.7">将连续变量分箱，计算每个分箱的 <b>证据权重 (WOE)</b>，转换为单调有序的编码值，便于逻辑回归建模。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="feResult"></div>
+    <div class="card" id="ivCard" style="display:none">
+      <div class="card-header"><h3>IV值分析</h3></div>
+      <div class="card-body"><div id="chartIV" style="height:450px"></div>
+        <div class="table-wrap" style="margin-top:16px"><table id="tblIV"></table></div></div>
+    </div>
+    <div class="card" id="woeCard" style="display:none">
+      <div class="card-header"><h3>WOE分箱详情</h3></div>
+      <div class="card-body">
+        <select id="woeFeatureSelect" onchange="showWOE(this.value)" style="margin-bottom:12px"></select>
+        <div id="chartWOE" style="height:350px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ P3 模型训练 ═══ -->
+  <section class="page" id="page-3">
+    <div class="card"><div class="card-header"><h3>🤖 逻辑回归模型参数</h3></div>
+      <div class="card-body">
+        <p style="color:var(--text-sec);font-size:13px;margin-bottom:16px">使用 WOE 编码后的特征训练逻辑回归模型，通过交叉验证评估模型稳定性。逻辑回归是评分卡建模的标准方法，具有良好的可解释性。</p>
+        <div class="form-row">
+        <div class="form-group"><label>测试集比例</label>
+          <select id="testSize"><option value="0.2">20%</option><option value="0.3" selected>30%</option><option value="0.4">40%</option></select></div>
+        <div class="form-group"><label>正则化强度 C</label>
+          <select id="cParam"><option value="0.01">0.01</option><option value="0.1">0.1</option><option value="0.5">0.5</option><option value="1" selected>1.0</option><option value="5">5.0</option><option value="10">10.0</option></select></div>
+        <div class="form-group"><label>正则化类型</label>
+          <select id="penalty"><option value="l2">L2</option><option value="l1">L1</option></select></div>
+        <div class="form-group" style="flex:0 0 auto;align-self:flex-end">
+          <button class="btn btn-primary" onclick="trainModel()">▶️ 训练模型</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:18px">
+        <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12px;color:var(--accent)">📐 测试集比例</div>
+          <div style="font-size:11px;color:var(--text-sec);margin-top:4px">用于模型效果验证的数据占比，推荐 30%</div></div>
+        <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12px;color:var(--accent)">⚖️ 正则化强度 C</div>
+          <div style="font-size:11px;color:var(--text-sec);margin-top:4px">C 越小正则越强，防止过拟合；C 越大模型越复杂</div></div>
+        <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12px;color:var(--accent)">🔗 正则化类型</div>
+          <div style="font-size:11px;color:var(--text-sec);margin-top:4px">L1 可做特征选择（稀疏化），L2 让系数更平滑</div></div>
+      </div>
+      </div>
+    </div>
+    <div class="metrics-row" id="trainMetrics" style="display:none">
+      <div class="metric-card"><div class="metric-value" id="tm_train">-</div><div class="metric-label">训练集 AUC</div></div>
+      <div class="metric-card"><div class="metric-value" id="tm_test">-</div><div class="metric-label">测试集 AUC</div></div>
+      <div class="metric-card"><div class="metric-value" id="tm_cv">-</div><div class="metric-label">交叉验证 AUC</div></div>
+      <div class="metric-card"><div class="metric-value" id="tm_over">-</div><div class="metric-label">过拟合差值</div></div>
+    </div>
+    <div class="card" id="coefCard" style="display:none">
+      <div class="card-header"><h3>特征重要性 (系数)</h3></div>
+      <div class="card-body">
+        <p style="color:var(--text-sec);font-size:12.5px;margin-bottom:14px">柱状图展示各特征对违约概率的影响大小。<span style="color:#2b7de9">■ 蓝色</span> 表示负相关（降低违约概率），<span style="color:#ef4444">■ 红色</span> 表示正相关（增加违约概率）。</p>
+        <div id="chartCoef" style="height:500px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ P4 模型评估 ═══ -->
+  <section class="page" id="page-4">
+    <div id="evalWarn" class="alert alert-warning" style="display:none">⚠️ 请先训练模型后再查看评估结果</div>
+    <div id="evalContent" style="display:none">
+      <div class="metrics-row">
+        <div class="metric-card"><div class="metric-value" id="ev_auc">-</div><div class="metric-label">测试集 AUC</div></div>
+        <div class="metric-card"><div class="metric-value" id="ev_ks">-</div><div class="metric-label">KS 统计量</div></div>
+        <div class="metric-card"><div class="metric-value" id="ev_psi">-</div><div class="metric-label">PSI 稳定性</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px">
+        <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent)">📊 AUC 指标</div>
+          <div style="font-size:11.5px;color:var(--text-sec);margin-top:4px;line-height:1.6">衡量模型区分好坏客户的综合能力。AUC &gt; 0.7 为可接受，&gt; 0.75 为良好，&gt; 0.8 为优秀。</div></div>
+        <div style="background:var(--accent2-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent)">📈 KS 统计量</div>
+          <div style="font-size:11.5px;color:var(--text-sec);margin-top:4px;line-height:1.6">好坏客户累积分布的最大差距。KS &gt; 20% 为有效，30%-50% 为理想区间，&gt; 70% 需警惕过拟合。</div></div>
+        <div style="background:var(--warning-bg);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent)">🔄 PSI 稳定性</div>
+          <div style="font-size:11.5px;color:var(--text-sec);margin-top:4px;line-height:1.6">训练集与测试集预测分布的偏移度。PSI &lt; 0.1 稳定，0.1-0.2 轻微偏移，&gt; 0.2 需重新建模。</div></div>
+      </div>
+      <div class="card"><div class="tab-bar">
+        <button class="tab active" onclick="stab(this,'ev','ev-roc')">ROC 曲线</button>
+        <button class="tab" onclick="stab(this,'ev','ev-ks')">KS 曲线</button>
+        <button class="tab" onclick="stab(this,'ev','ev-lift')">提升图</button>
+        <button class="tab" onclick="stab(this,'ev','ev-psi')">稳定性检验</button>
+      </div>
+        <div class="tab-content ev active" id="ev-roc">
+          <p style="color:var(--text-sec);font-size:12px;margin-bottom:10px">ROC 曲线展示模型在不同阈值下的真阳性率 (TPR) 与假阳性率 (FPR) 关系。曲线越靠近左上角，模型区分力越强。</p>
+          <div id="chartROC" style="height:440px"></div></div>
+        <div class="tab-content ev" id="ev-ks">
+          <p style="color:var(--text-sec);font-size:12px;margin-bottom:10px">KS 曲线展示好坏客户累积分布差距，KS 值为两条曲线的最大垂直距离，反映模型最优区分点的判别能力。</p>
+          <div id="chartKS" style="height:440px"></div></div>
+        <div class="tab-content ev" id="ev-lift">
+          <p style="color:var(--text-sec);font-size:12px;margin-bottom:10px">提升图将客户按预测概率分为 10 组，展示各组坏账率及累计提升度。提升度 &gt; 1 表示模型效果优于随机。</p>
+          <div id="chartLift" style="height:440px"></div></div>
+        <div class="tab-content ev" id="ev-psi">
+          <p style="color:var(--text-sec);font-size:12px;margin-bottom:10px">群体稳定性指数 (PSI) 检验训练集与测试集的预测概率分布是否一致，确保模型在不同数据集上表现稳定。</p>
+          <div id="chartPSI" style="height:440px"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ P5 评分卡 ═══ -->
+  <section class="page" id="page-5">
+    <div class="card"><div class="card-header"><h3>💯 评分卡映射参数</h3></div>
+      <div class="card-body">
+        <p style="color:var(--text-sec);font-size:13px;margin-bottom:16px">将逻辑回归模型的预测概率转换为直观的信用评分（通常 300~900 分）。分数越高，信用越好，违约风险越低。</p>
+        <div class="form-row">
+        <div class="form-group"><label>基准分</label><input type="number" id="baseScore" value="600"></div>
+        <div class="form-group"><label>PDO</label><input type="number" id="pdo" value="50"></div>
+        <div class="form-group"><label>基准好坏比</label><input type="number" id="baseOdds" value="20" step="0.1"></div>
+        <div class="form-group" style="flex:0 0 auto;align-self:flex-end">
+          <button class="btn btn-primary" onclick="genScorecard()">▶️ 生成评分卡</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:18px">
+        <div style="background:var(--primary-bg);border-radius:var(--radius-sm);padding:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12px;color:var(--accent)">🎯 基准分</div>
+          <div style="font-size:11px;color:var(--text-sec);margin-top:4px">好坏比等于基准好坏比时对应的分数，一般设 600</div></div>
+        <div style="background:var(--accent2-bg);border-radius:var(--radius-sm);padding:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12px;color:var(--accent)">📐 PDO (Points to Double the Odds)</div>
+          <div style="font-size:11px;color:var(--text-sec);margin-top:4px">好坏比翻倍时分数变化的点数，常用 20 或 50</div></div>
+        <div style="background:var(--warning-bg);border-radius:var(--radius-sm);padding:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:12px;color:var(--accent)">⚖️ 基准好坏比</div>
+          <div style="font-size:11px;color:var(--text-sec);margin-top:4px">基准分对应的好客户与坏客户比例，如 20:1</div></div>
+      </div>
+      </div>
+    </div>
+    <div id="scContent" style="display:none">
+      <div class="metrics-row">
+        <div class="metric-card accent"><div class="metric-value" id="sc_base">-</div><div class="metric-label">基础分</div></div>
+        <div class="metric-card"><div class="metric-value" id="sc_avg">-</div><div class="metric-label">平均评分</div></div>
+        <div class="metric-card"><div class="metric-value" id="sc_med">-</div><div class="metric-label">中位数评分</div></div>
+        <div class="metric-card"><div class="metric-value" id="sc_min">-</div><div class="metric-label">最低分</div></div>
+        <div class="metric-card"><div class="metric-value" id="sc_max">-</div><div class="metric-label">最高分</div></div>
+      </div>
+      <div class="card"><div class="card-header"><h3>📈 信用评分分布与坏账率</h3></div><div class="card-body"><div id="chartScoreDist" style="height:420px"></div></div></div>
+      <div class="card"><div class="card-header"><h3>📊 风险等级分布</h3></div><div class="card-body"><div id="chartGrade" style="height:420px"></div></div></div>
+      <div class="card"><div class="card-header"><h3>各等级违约率</h3></div><div class="card-body"><div id="chartGradeDR" style="height:380px"></div></div></div>
+      <div class="card"><div class="card-header"><h3>评分卡明细</h3></div><div class="card-body"><div class="table-wrap"><table id="tblSC"></table></div></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ P6 风险决策 ═══ -->
+  <section class="page" id="page-6">
+    <div class="card"><div class="tab-bar">
+      <button class="tab active" onclick="stab(this,'rk','rk-single')">🔍 单客户评估</button>
+      <button class="tab" onclick="stab(this,'rk','rk-batch')">📋 批量风险报告</button>
+    </div>
+
+    <!-- ── 单客户评估 ── -->
+    <div class="tab-content rk active" id="rk-single">
+      <div style="display:flex;gap:20px;align-items:flex-start;margin-bottom:22px">
+        <div style="flex:1">
+          <h3 style="margin-bottom:6px;color:var(--accent)">📝 贷款申请人信息录入</h3>
+          <p style="color:var(--text-sec);font-size:13px">填写申请人基本信息、财务状况和信用记录，系统将综合评估信用风险，输出评分、等级和审批决策。</p>
+        </div>
+        <div style="flex:0 0 auto;display:flex;gap:8px;align-self:center">
+          <button class="btn btn-primary" onclick="assessRisk()" style="padding:12px 28px;font-size:14px">🔍 评估风险</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:6px">
+        <!-- 基本信息卡 -->
+        <div style="background:var(--primary-bg);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px">
+            <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px">👤</span>
+            基本信息
+          </div>
+          <div class="form-group" style="margin-bottom:10px"><label>年龄</label><input type="number" id="r_age" value="35" min="18" max="70"></div>
+          <div class="form-group" style="margin-bottom:10px"><label>性别</label><select id="r_gender"><option value="0">女</option><option value="1" selected>男</option></select></div>
+          <div class="form-group"><label>学历</label><select id="r_edu"><option value="1">高中及以下</option><option value="2">大专</option><option value="3" selected>本科</option><option value="4">硕士及以上</option></select></div>
+        </div>
+        <!-- 财务信息卡 -->
+        <div style="background:var(--accent2-bg);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px">
+            <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px">💰</span>
+            财务状况
+          </div>
+          <div class="form-group" style="margin-bottom:10px"><label>月收入 (元)</label><input type="number" id="r_income" value="12000"></div>
+          <div class="form-group" style="margin-bottom:10px"><label>贷款金额 (元)</label><input type="number" id="r_loan" value="100000"></div>
+          <div class="form-group"><label>债务收入比</label><input type="number" id="r_dti" value="0.35" step="0.05" min="0" max="1"></div>
+        </div>
+        <!-- 信用记录卡 -->
+        <div style="background:var(--warning-bg);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px">
+            <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px">📋</span>
+            信用记录
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+            <div class="form-group"><label>30天逾期</label><input type="number" id="r_pd30" value="0" min="0"></div>
+            <div class="form-group"><label>60天逾期</label><input type="number" id="r_pd60" value="0" min="0"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="form-group"><label>90天逾期</label><input type="number" id="r_pd90" value="0" min="0"></div>
+            <div class="form-group"><label>信用利用率</label><input type="number" id="r_cu" value="0.3" step="0.05" min="0" max="1"></div>
+          </div>
+          <div class="form-group" style="margin-top:10px"><label>近6月查询次数</label><input type="number" id="r_inq" value="2" min="0"></div>
+        </div>
+      </div>
+
+      <!-- 评估结果区域 -->
+      <div id="riskResult" style="display:none;margin-top:24px">
+        <div style="display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start">
+          <!-- 左侧：仪表盘 -->
+          <div class="card" style="margin-bottom:0">
+            <div class="card-header"><h3>🎯 信用评分</h3></div>
+            <div class="card-body" style="padding:10px 16px 16px">
+              <div id="chartGauge" style="height:280px"></div>
+            </div>
+          </div>
+          <!-- 右侧：决策 + 因素 -->
+          <div>
+            <div id="decisionBox" style="margin-bottom:18px"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div class="risk-factors" id="riskFactors"></div>
+              <div class="positive-factors" id="posFactors"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 批量风险报告 ── -->
+    <div class="tab-content rk" id="rk-batch">
+      <div style="display:flex;gap:20px;align-items:center;margin-bottom:22px">
+        <div style="flex:1">
+          <h3 style="margin-bottom:6px;color:var(--accent)">📊 批量风险评估报告</h3>
+          <p style="color:var(--text-sec);font-size:13px">对全部样本进行批量评分，生成整体风险分布报告，包括评分统计、审批决策分布和各等级违约率分析。</p>
+        </div>
+        <button class="btn btn-primary" onclick="batchRisk()" style="padding:12px 28px;font-size:14px">📋 生成批量报告</button>
+      </div>
+      <div id="batchResult" style="display:none">
+        <div class="metrics-row" id="batchMetrics"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="card" style="margin-bottom:0"><div class="card-header"><h3>审批决策分布</h3></div><div class="card-body"><div id="chartDecDist" style="height:380px"></div></div></div>
+          <div class="card" style="margin-bottom:0"><div class="card-header"><h3>各等级违约率</h3></div><div class="card-body"><div id="chartBatchGrade" style="height:380px"></div></div></div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
